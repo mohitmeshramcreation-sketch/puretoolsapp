@@ -1,5 +1,6 @@
 import express from "express";
 import path from "path";
+import fs from "fs";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
@@ -145,7 +146,12 @@ async function startServer() {
       "",
       "all-tools",
       "pdf-toolkit",
+      "pdf-compressor",
       "image-compressor",
+      "image-resizer",
+      "jpg-to-png",
+      "png-to-jpg",
+      "pdf-to-word",
       "file-converter",
       "qr-generator",
       "ai-text-tools",
@@ -191,8 +197,284 @@ Sitemap: https://puretool.online/sitemap.xml
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), "dist");
+
+    // Dynamic SEO Metadata for crawler indexability
+    const seoMetadata: Record<string, { title: string; description: string; keywords: string }> = {
+      "/": {
+        title: "PureTool - Free Online Tools Website | Best Free Web Tools & Useful Online Utilities",
+        description: "Discover PureTool, your all-in-one online tools website featuring free productivity tools, high-speed file converter utility blocks, PNG/JPG compressors, and advanced AI assistants with pure client-side privacy.",
+        keywords: "free online tools, online tools website, free productivity tools, best free web tools, useful online utilities, all in one online tools, free PDF tools, image compressor online, free QR code generator, free AI writing tools"
+      },
+      "/all-tools": {
+        title: "All Tools Directory | PureTool Offline Web Apps",
+        description: "Explore our complete collection of fast, private web utilities. Includes advanced image compression, PDF merge & split, custom QR code generator, and offline text checkers.",
+        keywords: "web utilities directory, offline browser tools, free online helpers, image & text generators, all tools directory"
+      },
+      "/pdf-toolkit": {
+        title: "Free PDF Toolkit Online | Merge & Split PDF - PureTool",
+        description: "Merge or split PDF pages online instantly. Generate high-density PDF booklets from pictures. 100% private, client-side, runs in your browser memory securely.",
+        keywords: "pdf toolkit online, merge pdf free, split pdf pages, image to pdf converter, free pdf editor, pdf tools, pdf converter"
+      },
+      "/pdf-compressor": {
+        title: "Free PDF Compressor Online | Reduce PDF File Size - PureTool",
+        description: "Compress PDF files online to lower file weights. Choose between medium or extreme compression levels to reduce PDF size without losing document layout quality.",
+        keywords: "compress pdf online, reduce pdf file size, pdf compressor free, optimize pdf size, free pdf compressor, pdf compressor, shrink pdf"
+      },
+      "/image-compressor": {
+        title: "Free Image Compressor Online | Compress JPEG & PNG - PureTool",
+        description: "Compress JPG, PNG, and WebP images instantly inside your browser without quality loss. Optimize file weights 100% client-side with full data privacy.",
+        keywords: "image compressor online, compress jpeg, compress png free, optimize image file size, image optimizer, image compressor, compress image online"
+      },
+      "/image-resizer": {
+        title: "Free Image Resizer Online | Resize Image Dimensions - PureTool",
+        description: "Resize image dimensions online easily with our free image resizer. Scale width & height percent, adjust aspect ratios, and convert images completely client-side.",
+        keywords: "image resizer online, resize image dimensions, scale image width, change image size, free image resizer, image resizer, crop image"
+      },
+      "/jpg-to-png": {
+        title: "JPG to PNG Converter Online | Convert JPG to PNG Free - PureTool",
+        description: "Convert JPG to PNG online free of charge. Our high-precision client-side image converter converts your JPEG/JPG files to high-quality PNG formats instantly.",
+        keywords: "convert JPG to PNG, JPG to PNG converter, convert JPEG to PNG, image converter online, free image converter"
+      },
+      "/png-to-jpg": {
+        title: "PNG to JPG Converter Online | Convert PNG to JPG Free - PureTool",
+        description: "Convert PNG to JPG online for free. Transparent background gets pre-filled with white color for a perfect PNG to JPEG transition in milliseconds.",
+        keywords: "convert PNG to JPG, PNG to JPG converter, convert PNG to JPEG, PNG to JPG free, png to jpg converter"
+      },
+      "/pdf-to-word": {
+        title: "PDF to Word Converter Online | Extract PDF to Text & Word - PureTool",
+        description: "Convert PDF to Word online free. Extract readable text and layout formatting from your PDF files to downloadable Word (.doc) or text formats easily.",
+        keywords: "pdf to word converter, convert pdf to word, extract pdf text, pdf to docx, free pdf to word, pdf to doc"
+      },
+      "/file-converter": {
+        title: "Universal File Converter Online | Convert Images & Text - PureTool",
+        description: "Convert files locally in your browser. Seamlessly transcode image formats (PNG to JPG, WebP) or compile text files directly into optimized PDF documents.",
+        keywords: "universal file converter, offline file converter, webp to jpg, text to pdf, free image transcoder, file format converter"
+      },
+      "/qr-generator": {
+        title: "Free QR Code Generator | Custom SVG/PNG QR Code Creator - PureTool",
+        description: "Create customized QR codes instantly offline. Support for URLs, phone lines, contact cards, emails, and coordinates with colors and margin adjustments.",
+        keywords: "qr code generator, custom qr maker, free qr code creator, vector qr code online, offline qr scanner, qr generator"
+      },
+      "/ai-text-tools": {
+        title: "Free AI Text Tools & Writing Assistant | Gemini Powered - PureTool",
+        description: "Polishing writing, proofreading, summarizing reports, correcting grammar, and tone reshaping with our free AI text helper powered by Gemini.",
+        keywords: "ai text generator, grammar checker, text summarizer online, professional rewritter, smart editor, writing tools"
+      },
+      "/seo-optimizer": {
+        title: "Free SEO Tools & Google Search Console Optimizer - PureTool",
+        description: "Optimize your website indexing. Generate Google search sitemaps, construct custom robots.txt parameters, and check Schema markup structures instantly.",
+        keywords: "seo optimizer, sitemap generator, robots.txt checker, schema markup tools, google index optimization, free seo tools"
+      },
+      "/about": {
+        title: "About Us | PureTool secure client-side productivity suite",
+        description: "Learn how PureTool leverages next-generation browser capabilities to process heavy media operations without cloud databases, ensuring maximum safety.",
+        keywords: "about puretool, browser apps technology, team details, serverless utilities"
+      },
+      "/contact": {
+        title: "Contact Us & Feedback | Secure inquiry panel - PureTool",
+        description: "Reach out to the PureTool development team safely. Provide feedback, report bugs, or request custom offline utilities through our inquiry system.",
+        keywords: "contact developer, request tools, submit bugs, product support"
+      },
+      "/privacy": {
+        title: "Privacy Policy | 100% offline browser security guarantee",
+        description: "Read how we secure your data. Since all our useful online utilities run inside your browser, user files are never processed or saved on a remote server.",
+        keywords: "privacy policy, offline state safety, local files memory, security"
+      },
+      "/terms": {
+        title: "Terms of Service | PureTool browser apps agreements",
+        description: "Learn more about our simplified terms structure. Open usage licenses, zero hidden memberships, and non-liability terms.",
+        keywords: "terms of service, legal agreements, usage license"
+      },
+      "/disclaimer": {
+        title: "Warranty Disclaimer | PureTool browser compilation limits",
+        description: "Read our standard warranty disclaimer regarding browser capabilities, storage memory structures, and regional compliance factors.",
+        keywords: "disclaimer, warrant limits, local browser memory"
+      }
+    };
+
+    function getHtmlWithSEO(html: string, originalPath: string): string {
+      let cleanPath = originalPath.replace(/\/$/, "").toLowerCase();
+      if (!cleanPath) cleanPath = "/";
+
+      const metadata = seoMetadata[cleanPath] || seoMetadata["/"];
+
+      // Replace primary title tag
+      let modifiedHtml = html.replace(
+        /<title>[^<]*<\/title>/i,
+        `<title>${metadata.title}</title>`
+      );
+
+      // Replace metadata descriptions & keywords
+      modifiedHtml = modifiedHtml.replace(
+        /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="description" content="${metadata.description}" />`
+      );
+      modifiedHtml = modifiedHtml.replace(
+        /<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="keywords" content="${metadata.keywords}" />`
+      );
+
+      // Replace Open Graph metadata tags
+      modifiedHtml = modifiedHtml.replace(
+        /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+        `<meta property="og:title" content="${metadata.title}" />`
+      );
+      modifiedHtml = modifiedHtml.replace(
+        /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+        `<meta property="og:description" content="${metadata.description}" />`
+      );
+      modifiedHtml = modifiedHtml.replace(
+        /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
+        `<meta property="og:url" content="https://puretool.online${cleanPath === "/" ? "" : cleanPath}" />`
+      );
+
+      // Replace Twitter metadata tags
+      modifiedHtml = modifiedHtml.replace(
+        /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="twitter:title" content="${metadata.title}" />`
+      );
+      modifiedHtml = modifiedHtml.replace(
+        /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="twitter:description" content="${metadata.description}" />`
+      );
+      modifiedHtml = modifiedHtml.replace(
+        /<meta\s+name="twitter:url"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="twitter:url" content="https://puretool.online${cleanPath === "/" ? "" : cleanPath}" />`
+      );
+
+      // Dynamic canonical & structured JSON-LD breadcrumb insertions
+      const canonicalTag = `<link rel="canonical" href="https://puretool.online${cleanPath === "/" ? "" : cleanPath}" />`;
+      
+      const breadcrumbSchema = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "description": `Breadcrumb navigation structure for ${metadata.title}`,
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://puretool.online"
+          }
+        ]
+      };
+      if (cleanPath !== "/") {
+        breadcrumbSchema.itemListElement.push({
+          "@type": "ListItem",
+          "position": 2,
+          "name": metadata.title.split("|")[0].trim(),
+          "item": `https://puretool.online${cleanPath}`
+        } as any);
+      }
+
+      const organizationSchema = {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "@id": "https://puretool.online/#organization",
+        "name": "PureTool",
+        "url": "https://puretool.online",
+        "logo": "https://puretool.online/favicon.png"
+      };
+
+      const schemaTag = `<script type="application/ld+json">${JSON.stringify([organizationSchema, breadcrumbSchema])}</script>`;
+
+      modifiedHtml = modifiedHtml.replace(
+        /<\/head>/i,
+        `  ${canonicalTag}\n  ${schemaTag}\n</head>`
+      );
+
+      // Replace Crawler fallback content inside <div id="root"> to prevent content duplicate indices
+      const toolName = metadata.title.split("|")[0].trim();
+      const customFallback = `
+      <!-- SEO Fallback Content for Crawlers & Indexers -->
+      <header style="padding: 20px; font-family: sans-serif; max-width: 1200px; margin: 0 auto; display: none;">
+        <h1>${toolName}</h1>
+        <p>${metadata.description}</p>
+      </header>
+      <main style="padding: 20px; font-family: sans-serif; max-width: 1200px; margin: 0 auto; display: none;">
+        <section>
+          <h2>About ${toolName}</h2>
+          <p>This page features ${toolName}, a high-performance web-based utility on PureTool. All operations run 100% locally inside your browser sandbox using secure client-side technologies. Your files and information are never uploaded to any remote server, giving you ultimate speed and maximum privacy.</p>
+          
+          <h3>Other Free Web Utilities</h3>
+          <p>Access our complete suite of clean offline tools:</p>
+          <ul style="line-height: 2;">
+            <li><a href="/image-compressor">Image Compressor Pro</a> - Compress image without losing quality online. Works as a fast client-side JPG compressor and PNG compressor.</li>
+            <li><a href="/image-resizer">Image Resizer Online</a> - Scale dimensions, crop, and resize images with custom aspect ratios.</li>
+            <li><a href="/jpg-to-png">JPG to PNG Converter</a> - Convert JPG/JPEG images to high-quality transparent PNG format instantly.</li>
+            <li><a href="/png-to-jpg">PNG to JPG Converter</a> - Convert PNG images to optimized JPG files with customizable background colors.</li>
+            <li><a href="/pdf-to-word">PDF to Word Converter</a> - Extract text and structure from PDF files and convert them into editable Word documents.</li>
+            <li><a href="/pdf-compressor">PDF Compressor Online</a> - Reduce PDF file size and optimize documents while preserving original layout structures.</li>
+            <li><a href="/pdf-toolkit">PDF Toolkit Suite</a> - Merge multiple PDFs or split PDF pages into individual documents instantly.</li>
+            <li><a href="/file-converter">Universal File Converter</a> - Fast offline file format converter for image, text, and document compilation.</li>
+            <li><a href="/qr-generator">QR Code Generator</a> - Create custom SVG or PNG QR codes offline for URLs, contacts, text, or emails.</li>
+            <li><a href="/ai-text-tools">AI Writing Assistant & Text Suite</a> - Free AI writing tools including text summarizer, grammar checker, and content generator.</li>
+            <li><a href="/seo-optimizer">SEO & Search Console Optimizer</a> - Generate sitemaps, robots.txt, and verify ownership schemas easily.</li>
+          </ul>
+        </section>
+      </main>
+      `;
+
+      const rootRegex = /<div id="root">([\s\S]*?)<\/div>\s*<script/i;
+      modifiedHtml = modifiedHtml.replace(rootRegex, `<div id="root">${customFallback}</div>\n    <script`);
+
+      return modifiedHtml;
+    }
+
+    // Cache the index.html file in memory on production start
+    let cachedIndexHtml = "";
+    try {
+      cachedIndexHtml = fs.readFileSync(path.join(distPath, "index.html"), "utf-8");
+    } catch (err) {
+      console.error("Failed to pre-cache index.html for SEO:", err);
+    }
+
+    // Serve custom SEO pages for all valid path parameters
+    const pages = [
+      "/",
+      "/all-tools",
+      "/pdf-toolkit",
+      "/pdf-compressor",
+      "/image-compressor",
+      "/image-resizer",
+      "/jpg-to-png",
+      "/png-to-jpg",
+      "/pdf-to-word",
+      "/file-converter",
+      "/qr-generator",
+      "/ai-text-tools",
+      "/seo-optimizer",
+      "/about",
+      "/contact",
+      "/privacy",
+      "/terms",
+      "/disclaimer"
+    ];
+
+    pages.forEach((pagePath) => {
+      app.get(pagePath, (req, res) => {
+        if (cachedIndexHtml) {
+          const optimizedHtml = getHtmlWithSEO(cachedIndexHtml, pagePath);
+          res.setHeader("Content-Type", "text/html");
+          return res.send(optimizedHtml);
+        }
+        res.sendFile(path.join(distPath, "index.html"));
+      });
+    });
+
+    // Serve other asset files statically
     app.use(express.static(distPath));
+
+    // Dynamic catch-all router fallback
     app.get("*", (req, res) => {
+      if (req.path.includes(".")) {
+        return res.status(404).end();
+      }
+      if (cachedIndexHtml) {
+        const optimizedHtml = getHtmlWithSEO(cachedIndexHtml, req.path);
+        res.setHeader("Content-Type", "text/html");
+        return res.send(optimizedHtml);
+      }
       res.sendFile(path.join(distPath, "index.html"));
     });
   }
