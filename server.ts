@@ -386,37 +386,54 @@ Sitemap: https://puretool.online/sitemap.xml
       // Replace Crawler fallback content inside <div id="root"> to prevent content duplicate indices
       const toolName = metadata.title.split("|")[0].trim();
       const customFallback = `
-      <!-- SEO Fallback Content for Crawlers & Indexers -->
-      <header style="padding: 20px; font-family: sans-serif; max-width: 1200px; margin: 0 auto; display: none;">
-        <h1>${toolName}</h1>
-        <p>${metadata.description}</p>
-      </header>
-      <main style="padding: 20px; font-family: sans-serif; max-width: 1200px; margin: 0 auto; display: none;">
-        <section>
-          <h2>About ${toolName}</h2>
-          <p>This page features ${toolName}, a high-performance web-based utility on PureTool. All operations run 100% locally inside your browser sandbox using secure client-side technologies. Your files and information are never uploaded to any remote server, giving you ultimate speed and maximum privacy.</p>
+      <!-- SEO Fallback Content & Skeletal Welcome Loader (Replaced dynamically on React load) -->
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 800px; margin: 0 auto; padding: 40px 20px; color: #1e293b; background-color: #ffffff;">
+        <header style="border-bottom: 1px solid #f1f5f9; padding-bottom: 20px; margin-bottom: 30px;">
+          <h1 style="font-size: 28px; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.025em;">${toolName}</h1>
+          <p style="font-size: 16px; color: #64748b; margin: 8px 0 0 0;">${metadata.description}</p>
+        </header>
+        <main>
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 32px; padding: 16px; background-color: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
+            <div style="width: 20px; height: 20px; border: 2.5px solid #cbd5e1; border-top-color: #3b82f6; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+            <style>
+              @keyframes spin { to { transform: rotate(360deg); } }
+            </style>
+            <span style="font-size: 14px; font-weight: 500; color: #475569;">Initializing high-performance client-side browser memory sandbox...</span>
+          </div>
           
-          <h3>Other Free Web Utilities</h3>
-          <p>Access our complete suite of clean offline tools:</p>
-          <ul style="line-height: 2;">
-            <li><a href="/image-compressor">Image Compressor Pro</a> - Compress image without losing quality online. Works as a fast client-side JPG compressor and PNG compressor.</li>
-            <li><a href="/image-resizer">Image Resizer Online</a> - Scale dimensions, crop, and resize images with custom aspect ratios.</li>
-            <li><a href="/jpg-to-png">JPG to PNG Converter</a> - Convert JPG/JPEG images to high-quality transparent PNG format instantly.</li>
-            <li><a href="/png-to-jpg">PNG to JPG Converter</a> - Convert PNG images to optimized JPG files with customizable background colors.</li>
-            <li><a href="/pdf-to-word">PDF to Word Converter</a> - Extract text and structure from PDF files and convert them into editable Word documents.</li>
-            <li><a href="/pdf-compressor">PDF Compressor Online</a> - Reduce PDF file size and optimize documents while preserving original layout structures.</li>
-            <li><a href="/pdf-toolkit">PDF Toolkit Suite</a> - Merge multiple PDFs or split PDF pages into individual documents instantly.</li>
-            <li><a href="/file-converter">Universal File Converter</a> - Fast offline file format converter for image, text, and document compilation.</li>
-            <li><a href="/qr-generator">QR Code Generator</a> - Create custom SVG or PNG QR codes offline for URLs, contacts, text, or emails.</li>
-            <li><a href="/ai-text-tools">AI Writing Assistant & Text Suite</a> - Free AI writing tools including text summarizer, grammar checker, and content generator.</li>
-            <li><a href="/seo-optimizer">SEO & Search Console Optimizer</a> - Generate sitemaps, robots.txt, and verify ownership schemas easily.</li>
-          </ul>
-        </section>
-      </main>
+          <section>
+            <h2 style="font-size: 18px; font-weight: 600; color: #0f172a; margin: 0 0 16px 0;">About ${toolName}</h2>
+            <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0 0 24px 0;">
+              This page features <strong>${toolName}</strong>, a premium, fast, and completely secure web-based utility on PureTool. 
+              All processing operations run 100% locally inside your browser sandbox using secure client-side technologies. 
+              Your files and metadata are never uploaded to any remote server or stored in any database, giving you ultimate speed and absolute privacy.
+            </p>
+            
+            <h3 style="font-size: 16px; font-weight: 600; color: #0f172a; margin: 0 0 12px 0;">Other Free Browser Utilities</h3>
+            <p style="font-size: 14px; color: #64748b; margin: 0 0 16px 0;">Explore our suite of clean offline tools:</p>
+            <ul style="line-height: 2; padding-left: 20px; font-size: 14px; color: #334155;">
+              <li><a href="/image-compressor" style="color: #2563eb; text-decoration: none; font-weight: 500;">Image Compressor Pro</a> - Compress PNG, JPG, and WebP images without losing quality.</li>
+              <li><a href="/image-resizer" style="color: #2563eb; text-decoration: none; font-weight: 500;">Image Resizer Online</a> - Scale dimensions and crop images completely client-side.</li>
+              <li><a href="/jpg-to-png" style="color: #2563eb; text-decoration: none; font-weight: 500;">JPG to PNG Converter</a> - Convert JPG/JPEG files to transparent PNG formats instantly.</li>
+              <li><a href="/png-to-jpg" style="color: #2563eb; text-decoration: none; font-weight: 500;">PNG to JPG Converter</a> - Convert PNG images to optimized JPG files with prefilled white backgrounds.</li>
+              <li><a href="/pdf-to-word" style="color: #2563eb; text-decoration: none; font-weight: 500;">PDF to Word Converter</a> - Extract structured text and layouts from PDF documents.</li>
+              <li><a href="/pdf-compressor" style="color: #2563eb; text-decoration: none; font-weight: 500;">PDF Compressor Online</a> - Reduce PDF file size with multiple compression level profiles.</li>
+              <li><a href="/pdf-toolkit" style="color: #2563eb; text-decoration: none; font-weight: 500;">PDF Toolkit Suite</a> - Merge, split, or convert image series to standard PDF files offline.</li>
+              <li><a href="/file-converter" style="color: #2563eb; text-decoration: none; font-weight: 500;">Universal File Converter</a> - Fast offline format transcoder for images and documents.</li>
+              <li><a href="/qr-generator" style="color: #2563eb; text-decoration: none; font-weight: 500;">QR Code Generator</a> - Generate customized high-density QR vector symbols offline.</li>
+              <li><a href="/ai-text-tools" style="color: #2563eb; text-decoration: none; font-weight: 500;">AI Writing Assistant</a> - Polish, summarize, check grammar, and rewrite text using Gemini.</li>
+              <li><a href="/seo-optimizer" style="color: #2563eb; text-decoration: none; font-weight: 500;">SEO Optimizer Tools</a> - Build sitemaps, robots.txt, and verify Search Console schemas instantly.</li>
+            </ul>
+          </section>
+        </main>
+        <footer style="margin-top: 40px; border-top: 1px solid #f1f5f9; padding-top: 20px; font-size: 13px; color: #94a3b8; text-align: center;">
+          <p>&copy; 2026 PureTool. All rights reserved. <a href="/about" style="color: #64748b; text-decoration: none;">About</a> | <a href="/privacy" style="color: #64748b; text-decoration: none;">Privacy Policy</a> | <a href="/terms" style="color: #64748b; text-decoration: none;">Terms of Service</a></p>
+        </footer>
+      </div>
       `;
 
-      const rootRegex = /<div id="root">([\s\S]*?)<\/div>\s*<script/i;
-      modifiedHtml = modifiedHtml.replace(rootRegex, `<div id="root">${customFallback}</div>\n    <script`);
+      const rootRegex = /<div id="root">([\s\S]*?)<\/div>\s*<script type="module"/i;
+      modifiedHtml = modifiedHtml.replace(rootRegex, `<div id="root">${customFallback}</div>\n    <script type="module"`);
 
       return modifiedHtml;
     }
