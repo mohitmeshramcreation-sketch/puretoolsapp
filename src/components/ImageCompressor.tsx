@@ -354,7 +354,7 @@ export default function ImageCompressor({ initialFormat = "original", isResizer 
                     <div className="flex items-center gap-3">
                       {savings > 0 && (
                         <span className="text-3xs font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-100 dark:border-emerald-900/60 px-2 py-1 rounded-md">
-                          -{savings}% Size SAVVED
+                          -{savings}% Size SAVED
                         </span>
                       )}
                       <button

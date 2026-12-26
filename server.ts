@@ -4,6 +4,17 @@ import fs from "fs";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
+import {
+  ALL_PAGE_IDS,
+  LAST_UPDATED,
+  PAGE_SEO,
+  SITE_URL,
+  buildCanonicalUrl,
+  buildSchemasForPage,
+  isKnownPath,
+  pageIdToPath,
+  pathToPageId,
+} from "./src/data/seoData";
 
 dotenv.config();
 
@@ -141,42 +152,17 @@ async function startServer() {
   // Dynamic SEO Sitemap endpoint
   app.get("/sitemap.xml", (req, res) => {
     res.header("Content-Type", "application/xml");
-    const baseUrl = "https://puretool.online";
-    const pages = [
-      "",
-      "all-tools",
-      "pdf-toolkit",
-      "pdf-compressor",
-      "image-compressor",
-      "image-resizer",
-      "jpg-to-png",
-      "png-to-jpg",
-      "pdf-to-word",
-      "file-converter",
-      "qr-generator",
-      "ai-text-tools",
-      "seo-optimizer",
-      "about",
-      "contact",
-      "privacy",
-      "terms",
-      "disclaimer"
-    ];
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  ${pages
-    .map(
-      (page) => `
-  <url>
-    <loc>${baseUrl}/${page}</loc>
-    <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>${page === "" ? "1.0" : "0.8"}</priority>
-  </url>`
-    )
-    .join("")}
+${ALL_PAGE_IDS.map((pageId) => {
+  const loc = buildCanonicalUrl(pageId);
+  return `  <url>
+    <loc>${loc}</loc>
+    <lastmod>${LAST_UPDATED}</lastmod>
+  </url>`;
+}).join("\n")}
 </urlset>`;
-    res.send(sitemap.trim());
+    res.send(sitemap);
   });
 
   // Dynamic robots.txt endpoint
@@ -184,7 +170,7 @@ async function startServer() {
     res.header("Content-Type", "text/plain");
     res.send(`User-agent: *
 Allow: /
-Sitemap: https://puretool.online/sitemap.xml
+Sitemap: ${SITE_URL}/sitemap.xml
 `);
   });
 
@@ -198,247 +184,183 @@ Sitemap: https://puretool.online/sitemap.xml
   } else {
     const distPath = path.join(process.cwd(), "dist");
 
-    // Dynamic SEO Metadata for crawler indexability
-    const seoMetadata: Record<string, { title: string; description: string; keywords: string }> = {
-      "/": {
-        title: "PureTool - Free Online Tools Website | Best Free Web Tools & Useful Online Utilities",
-        description: "Discover PureTool, your all-in-one online tools website featuring free productivity tools, high-speed file converter utility blocks, PNG/JPG compressors, and advanced AI assistants with pure client-side privacy.",
-        keywords: "free online tools, online tools website, free productivity tools, best free web tools, useful online utilities, all in one online tools, free PDF tools, image compressor online, free QR code generator, free AI writing tools"
-      },
-      "/all-tools": {
-        title: "All Tools Directory | PureTool Offline Web Apps",
-        description: "Explore our complete collection of fast, private web utilities. Includes advanced image compression, PDF merge & split, custom QR code generator, and offline text checkers.",
-        keywords: "web utilities directory, offline browser tools, free online helpers, image & text generators, all tools directory"
-      },
-      "/pdf-toolkit": {
-        title: "Free PDF Toolkit Online | Merge & Split PDF - PureTool",
-        description: "Merge or split PDF pages online instantly. Generate high-density PDF booklets from pictures. 100% private, client-side, runs in your browser memory securely.",
-        keywords: "pdf toolkit online, merge pdf free, split pdf pages, image to pdf converter, free pdf editor, pdf tools, pdf converter"
-      },
-      "/pdf-compressor": {
-        title: "Free PDF Compressor Online | Reduce PDF File Size - PureTool",
-        description: "Compress PDF files online to lower file weights. Choose between medium or extreme compression levels to reduce PDF size without losing document layout quality.",
-        keywords: "compress pdf online, reduce pdf file size, pdf compressor free, optimize pdf size, free pdf compressor, pdf compressor, shrink pdf"
-      },
-      "/image-compressor": {
-        title: "Free Image Compressor Online | Compress JPEG & PNG - PureTool",
-        description: "Compress JPG, PNG, and WebP images instantly inside your browser without quality loss. Optimize file weights 100% client-side with full data privacy.",
-        keywords: "image compressor online, compress jpeg, compress png free, optimize image file size, image optimizer, image compressor, compress image online"
-      },
-      "/image-resizer": {
-        title: "Free Image Resizer Online | Resize Image Dimensions - PureTool",
-        description: "Resize image dimensions online easily with our free image resizer. Scale width & height percent, adjust aspect ratios, and convert images completely client-side.",
-        keywords: "image resizer online, resize image dimensions, scale image width, change image size, free image resizer, image resizer, crop image"
-      },
-      "/jpg-to-png": {
-        title: "JPG to PNG Converter Online | Convert JPG to PNG Free - PureTool",
-        description: "Convert JPG to PNG online free of charge. Our high-precision client-side image converter converts your JPEG/JPG files to high-quality PNG formats instantly.",
-        keywords: "convert JPG to PNG, JPG to PNG converter, convert JPEG to PNG, image converter online, free image converter"
-      },
-      "/png-to-jpg": {
-        title: "PNG to JPG Converter Online | Convert PNG to JPG Free - PureTool",
-        description: "Convert PNG to JPG online for free. Transparent background gets pre-filled with white color for a perfect PNG to JPEG transition in milliseconds.",
-        keywords: "convert PNG to JPG, PNG to JPG converter, convert PNG to JPEG, PNG to JPG free, png to jpg converter"
-      },
-      "/pdf-to-word": {
-        title: "PDF to Word Converter Online | Extract PDF to Text & Word - PureTool",
-        description: "Convert PDF to Word online free. Extract readable text and layout formatting from your PDF files to downloadable Word (.doc) or text formats easily.",
-        keywords: "pdf to word converter, convert pdf to word, extract pdf text, pdf to docx, free pdf to word, pdf to doc"
-      },
-      "/file-converter": {
-        title: "Universal File Converter Online | Convert Images & Text - PureTool",
-        description: "Convert files locally in your browser. Seamlessly transcode image formats (PNG to JPG, WebP) or compile text files directly into optimized PDF documents.",
-        keywords: "universal file converter, offline file converter, webp to jpg, text to pdf, free image transcoder, file format converter"
-      },
-      "/qr-generator": {
-        title: "Free QR Code Generator | Custom SVG/PNG QR Code Creator - PureTool",
-        description: "Create customized QR codes instantly offline. Support for URLs, phone lines, contact cards, emails, and coordinates with colors and margin adjustments.",
-        keywords: "qr code generator, custom qr maker, free qr code creator, vector qr code online, offline qr scanner, qr generator"
-      },
-      "/ai-text-tools": {
-        title: "Free AI Text Tools & Writing Assistant | Gemini Powered - PureTool",
-        description: "Polishing writing, proofreading, summarizing reports, correcting grammar, and tone reshaping with our free AI text helper powered by Gemini.",
-        keywords: "ai text generator, grammar checker, text summarizer online, professional rewritter, smart editor, writing tools"
-      },
-      "/seo-optimizer": {
-        title: "Free SEO Tools & Google Search Console Optimizer - PureTool",
-        description: "Optimize your website indexing. Generate Google search sitemaps, construct custom robots.txt parameters, and check Schema markup structures instantly.",
-        keywords: "seo optimizer, sitemap generator, robots.txt checker, schema markup tools, google index optimization, free seo tools"
-      },
-      "/about": {
-        title: "About Us | PureTool secure client-side productivity suite",
-        description: "Learn how PureTool leverages next-generation browser capabilities to process heavy media operations without cloud databases, ensuring maximum safety.",
-        keywords: "about puretool, browser apps technology, team details, serverless utilities"
-      },
-      "/contact": {
-        title: "Contact Us & Feedback | Secure inquiry panel - PureTool",
-        description: "Reach out to the PureTool development team safely. Provide feedback, report bugs, or request custom offline utilities through our inquiry system.",
-        keywords: "contact developer, request tools, submit bugs, product support"
-      },
-      "/privacy": {
-        title: "Privacy Policy | 100% offline browser security guarantee",
-        description: "Read how we secure your data. Since all our useful online utilities run inside your browser, user files are never processed or saved on a remote server.",
-        keywords: "privacy policy, offline state safety, local files memory, security"
-      },
-      "/terms": {
-        title: "Terms of Service | PureTool browser apps agreements",
-        description: "Learn more about our simplified terms structure. Open usage licenses, zero hidden memberships, and non-liability terms.",
-        keywords: "terms of service, legal agreements, usage license"
-      },
-      "/disclaimer": {
-        title: "Warranty Disclaimer | PureTool browser compilation limits",
-        description: "Read our standard warranty disclaimer regarding browser capabilities, storage memory structures, and regional compliance factors.",
-        keywords: "disclaimer, warrant limits, local browser memory"
-      }
-    };
+    function escapeHtml(value: string): string {
+      return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
-    function getHtmlWithSEO(html: string, originalPath: string): string {
-      let cleanPath = originalPath.replace(/\/$/, "").toLowerCase();
-      if (!cleanPath) cleanPath = "/";
-
-      const metadata = seoMetadata[cleanPath] || seoMetadata["/"];
-
-      // Replace primary title tag
-      let modifiedHtml = html.replace(
-        /<title>[^<]*<\/title>/i,
-        `<title>${metadata.title}</title>`
+    function buildToolLinksHtml(): string {
+      const toolIds = ALL_PAGE_IDS.filter(
+        (id) => !["home", "about", "contact", "privacy", "terms", "disclaimer"].includes(id)
       );
+      return toolIds
+        .map((id) => {
+          const item = PAGE_SEO[id];
+          return `<li><a href="${pageIdToPath(id)}" style="color: #2563eb; text-decoration: none; font-weight: 500;">${escapeHtml(item.label)}</a> – ${escapeHtml(item.description)}</li>`;
+        })
+        .join("\n              ");
+    }
 
-      // Replace metadata descriptions & keywords
+    function getHtmlWithSEO(html: string, originalPath: string, isNotFound = false): string {
+      if (isNotFound) {
+        const notFoundTitle = "Page Not Found | PureTool";
+        const notFoundDesc = "The page you requested could not be found. Browse all free browser-based PDF, image, converter, QR, and AI tools on PureTool.";
+        let modified = html
+          .replace(/<title>[^<]*<\/title>/i, `<title>${notFoundTitle}</title>`)
+          .replace(
+            /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+            `<meta name="description" content="${notFoundDesc}" />`
+          )
+          .replace(
+            /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/i,
+            `<meta name="robots" content="noindex, nofollow" />`
+          );
+        if (!/<meta\s+name="robots"/i.test(modified)) {
+          modified = modified.replace(/<\/head>/i, `  <meta name="robots" content="noindex, nofollow" />\n</head>`);
+        }
+        const notFoundFallback = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 800px; margin: 0 auto; padding: 48px 20px; color: #1e293b; background-color: #ffffff;">
+        <header style="border-bottom: 1px solid #f1f5f9; padding-bottom: 20px; margin-bottom: 28px;">
+          <h1 style="font-size: 28px; font-weight: 800; color: #0f172a; margin: 0;">404 – Page Not Found</h1>
+          <p style="font-size: 16px; color: #64748b; margin: 8px 0 0 0;">${notFoundDesc}</p>
+        </header>
+        <main>
+          <p style="font-size: 15px; margin: 0 0 20px 0;"><a href="/" style="color: #2563eb; font-weight: 600;">Return to PureTool Home</a> or explore our tools:</p>
+          <ul style="line-height: 2; padding-left: 20px; font-size: 14px; color: #334155;">
+              ${buildToolLinksHtml()}
+          </ul>
+        </main>
+      </div>`;
+        const rootRegex = /<div id="root">([\s\S]*?)<\/div>\s*<\/body>/i;
+        return modified.replace(rootRegex, `<div id="root">${notFoundFallback}\n    </div>\n  </body>`);
+      }
+
+      const pageId = pathToPageId(originalPath);
+      const cfg = PAGE_SEO[pageId] || PAGE_SEO.home;
+      const canonicalUrl = buildCanonicalUrl(cfg.id);
+      const schemas = buildSchemasForPage(cfg.id);
+
+      const safeTitle = escapeHtml(cfg.title);
+      const safeDesc = escapeHtml(cfg.description);
+      const safeH1 = escapeHtml(cfg.h1);
+      const safeSubtitle = escapeHtml(cfg.subtitle);
+
+      let modifiedHtml = html.replace(/<title>[^<]*<\/title>/i, `<title>${safeTitle}</title>`);
       modifiedHtml = modifiedHtml.replace(
         /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
-        `<meta name="description" content="${metadata.description}" />`
+        `<meta name="description" content="${safeDesc}" />`
       );
-      modifiedHtml = modifiedHtml.replace(
-        /<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/i,
-        `<meta name="keywords" content="${metadata.keywords}" />`
-      );
-
-      // Replace Open Graph metadata tags
       modifiedHtml = modifiedHtml.replace(
         /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
-        `<meta property="og:title" content="${metadata.title}" />`
+        `<meta property="og:title" content="${safeTitle}" />`
       );
       modifiedHtml = modifiedHtml.replace(
         /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
-        `<meta property="og:description" content="${metadata.description}" />`
+        `<meta property="og:description" content="${safeDesc}" />`
       );
       modifiedHtml = modifiedHtml.replace(
         /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i,
-        `<meta property="og:url" content="https://puretool.online${cleanPath === "/" ? "" : cleanPath}" />`
+        `<meta property="og:url" content="${canonicalUrl}" />`
       );
-
-      // Replace Twitter metadata tags
       modifiedHtml = modifiedHtml.replace(
         /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i,
-        `<meta name="twitter:title" content="${metadata.title}" />`
+        `<meta name="twitter:title" content="${safeTitle}" />`
       );
       modifiedHtml = modifiedHtml.replace(
         /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
-        `<meta name="twitter:description" content="${metadata.description}" />`
+        `<meta name="twitter:description" content="${safeDesc}" />`
       );
       modifiedHtml = modifiedHtml.replace(
         /<meta\s+name="twitter:url"\s+content="[^"]*"\s*\/?>/i,
-        `<meta name="twitter:url" content="https://puretool.online${cleanPath === "/" ? "" : cleanPath}" />`
+        `<meta name="twitter:url" content="${canonicalUrl}" />`
       );
 
-      // Dynamic canonical & structured JSON-LD breadcrumb insertions
-      const canonicalTag = `<link rel="canonical" href="https://puretool.online${cleanPath === "/" ? "" : cleanPath}" />`;
-      
-      const breadcrumbSchema = {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "description": `Breadcrumb navigation structure for ${metadata.title}`,
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://puretool.online"
-          }
-        ]
-      };
-      if (cleanPath !== "/") {
-        breadcrumbSchema.itemListElement.push({
-          "@type": "ListItem",
-          "position": 2,
-          "name": metadata.title.split("|")[0].trim(),
-          "item": `https://puretool.online${cleanPath}`
-        } as any);
+      // Update or inject canonical link
+      const canonicalTag = `<link rel="canonical" href="${canonicalUrl}" />`;
+      if (/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i.test(modifiedHtml)) {
+        modifiedHtml = modifiedHtml.replace(
+          /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
+          canonicalTag
+        );
+      } else {
+        modifiedHtml = modifiedHtml.replace(/<\/head>/i, `  ${canonicalTag}\n</head>`);
       }
 
-      const organizationSchema = {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "@id": "https://puretool.online/#organization",
-        "name": "PureTool",
-        "url": "https://puretool.online",
-        "logo": "https://puretool.online/favicon.png"
-      };
-
-      const schemaTag = `<script type="application/ld+json">${JSON.stringify([organizationSchema, breadcrumbSchema])}</script>`;
-
-      modifiedHtml = modifiedHtml.replace(
-        /<\/head>/i,
-        `  ${canonicalTag}\n  ${schemaTag}\n</head>`
+      // Inject structured JSON-LD with matching ID so client SEOHead replaces cleanly without duplicates
+      const schemaPayload = JSON.stringify(schemas.length === 1 ? schemas[0] : schemas).replace(
+        /</g,
+        "\\u003c"
       );
+      const schemaTag = `<script id="puretool-ld-schema" type="application/ld+json">${schemaPayload}</script>`;
+      modifiedHtml = modifiedHtml.replace(/<\/head>/i, `  ${schemaTag}\n</head>`);
 
-      // Replace Crawler fallback content inside <div id="root"> to prevent content duplicate indices
-      const toolName = metadata.title.split("|")[0].trim();
+      const stepsHtml =
+        cfg.steps && cfg.steps.length > 0
+          ? `<section style="margin-top: 24px;">
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">How to use ${safeH1}</h2>
+            <ol style="line-height: 1.7; padding-left: 20px; font-size: 14px; color: #334155;">
+              ${cfg.steps
+                .map(
+                  (step) =>
+                    `<li><strong>${escapeHtml(step.title)}:</strong> ${escapeHtml(step.detail)}</li>`
+                )
+                .join("\n              ")}
+            </ol>
+          </section>`
+          : "";
+
+      const faqsHtml =
+        cfg.faqs && cfg.faqs.length > 0
+          ? `<section style="margin-top: 24px;">
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Frequently Asked Questions</h2>
+            ${cfg.faqs
+              .map(
+                (faq) =>
+                  `<div style="margin-bottom: 12px;">
+              <h3 style="font-size: 15px; font-weight: 600; color: #0f172a; margin: 0 0 4px 0;">${escapeHtml(faq.question)}</h3>
+              <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.6;">${escapeHtml(faq.answer)}</p>
+            </div>`
+              )
+              .join("\n            ")}
+          </section>`
+          : "";
+
       const customFallback = `
-      <!-- SEO Fallback Content & Skeletal Welcome Loader (Replaced dynamically on React load) -->
-      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 800px; margin: 0 auto; padding: 40px 20px; color: #1e293b; background-color: #ffffff;">
-        <header style="border-bottom: 1px solid #f1f5f9; padding-bottom: 20px; margin-bottom: 30px;">
-          <h1 style="font-size: 28px; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.025em;">${toolName}</h1>
-          <p style="font-size: 16px; color: #64748b; margin: 8px 0 0 0;">${metadata.description}</p>
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 820px; margin: 0 auto; padding: 40px 20px; color: #1e293b; background-color: #ffffff;">
+        <header style="border-bottom: 1px solid #f1f5f9; padding-bottom: 20px; margin-bottom: 28px;">
+          <h1 style="font-size: 28px; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: -0.025em;">${safeH1}</h1>
+          <p style="font-size: 16px; color: #64748b; margin: 8px 0 0 0; line-height: 1.5;">${safeSubtitle}</p>
         </header>
         <main>
-          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 32px; padding: 16px; background-color: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1;">
-            <div style="width: 20px; height: 20px; border: 2.5px solid #cbd5e1; border-top-color: #3b82f6; border-radius: 50%; animation: spin 1s linear infinite;"></div>
-            <style>
-              @keyframes spin { to { transform: rotate(360deg); } }
-            </style>
-            <span style="font-size: 14px; font-weight: 500; color: #475569;">Initializing high-performance client-side browser memory sandbox...</span>
-          </div>
-          
-          <section>
-            <h2 style="font-size: 18px; font-weight: 600; color: #0f172a; margin: 0 0 16px 0;">About ${toolName}</h2>
-            <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0 0 24px 0;">
-              This page features <strong>${toolName}</strong>, a premium, fast, and completely secure web-based utility on PureTool. 
-              All processing operations run 100% locally inside your browser sandbox using secure client-side technologies. 
-              Your files and metadata are never uploaded to any remote server or stored in any database, giving you ultimate speed and absolute privacy.
-            </p>
-            
-            <h3 style="font-size: 16px; font-weight: 600; color: #0f172a; margin: 0 0 12px 0;">Other Free Browser Utilities</h3>
-            <p style="font-size: 14px; color: #64748b; margin: 0 0 16px 0;">Explore our suite of clean offline tools:</p>
+          <p style="font-size: 15px; color: #334155; line-height: 1.6; margin: 0 0 16px 0;">${safeDesc}</p>
+          ${stepsHtml}
+          ${faqsHtml}
+          <section style="margin-top: 28px;">
+            <h2 style="font-size: 17px; font-weight: 700; color: #0f172a; margin: 0 0 12px 0;">Explore PureTool Utilities</h2>
             <ul style="line-height: 2; padding-left: 20px; font-size: 14px; color: #334155;">
-              <li><a href="/image-compressor" style="color: #2563eb; text-decoration: none; font-weight: 500;">Image Compressor Pro</a> - Compress PNG, JPG, and WebP images without losing quality.</li>
-              <li><a href="/image-resizer" style="color: #2563eb; text-decoration: none; font-weight: 500;">Image Resizer Online</a> - Scale dimensions and crop images completely client-side.</li>
-              <li><a href="/jpg-to-png" style="color: #2563eb; text-decoration: none; font-weight: 500;">JPG to PNG Converter</a> - Convert JPG/JPEG files to transparent PNG formats instantly.</li>
-              <li><a href="/png-to-jpg" style="color: #2563eb; text-decoration: none; font-weight: 500;">PNG to JPG Converter</a> - Convert PNG images to optimized JPG files with prefilled white backgrounds.</li>
-              <li><a href="/pdf-to-word" style="color: #2563eb; text-decoration: none; font-weight: 500;">PDF to Word Converter</a> - Extract structured text and layouts from PDF documents.</li>
-              <li><a href="/pdf-compressor" style="color: #2563eb; text-decoration: none; font-weight: 500;">PDF Compressor Online</a> - Reduce PDF file size with multiple compression level profiles.</li>
-              <li><a href="/pdf-toolkit" style="color: #2563eb; text-decoration: none; font-weight: 500;">PDF Toolkit Suite</a> - Merge, split, or convert image series to standard PDF files offline.</li>
-              <li><a href="/file-converter" style="color: #2563eb; text-decoration: none; font-weight: 500;">Universal File Converter</a> - Fast offline format transcoder for images and documents.</li>
-              <li><a href="/qr-generator" style="color: #2563eb; text-decoration: none; font-weight: 500;">QR Code Generator</a> - Generate customized high-density QR vector symbols offline.</li>
-              <li><a href="/ai-text-tools" style="color: #2563eb; text-decoration: none; font-weight: 500;">AI Writing Assistant</a> - Polish, summarize, check grammar, and rewrite text using Gemini.</li>
-              <li><a href="/seo-optimizer" style="color: #2563eb; text-decoration: none; font-weight: 500;">SEO Optimizer Tools</a> - Build sitemaps, robots.txt, and verify Search Console schemas instantly.</li>
+              ${buildToolLinksHtml()}
             </ul>
           </section>
         </main>
         <footer style="margin-top: 40px; border-top: 1px solid #f1f5f9; padding-top: 20px; font-size: 13px; color: #94a3b8; text-align: center;">
-          <p>&copy; 2026 PureTool. All rights reserved. <a href="/about" style="color: #64748b; text-decoration: none;">About</a> | <a href="/privacy" style="color: #64748b; text-decoration: none;">Privacy Policy</a> | <a href="/terms" style="color: #64748b; text-decoration: none;">Terms of Service</a></p>
+          <p>&copy; 2026 PureTool. <a href="/about" style="color: #64748b; text-decoration: none;">About</a> | <a href="/contact" style="color: #64748b; text-decoration: none;">Contact</a> | <a href="/privacy" style="color: #64748b; text-decoration: none;">Privacy Policy</a> | <a href="/terms" style="color: #64748b; text-decoration: none;">Terms</a> | <a href="/disclaimer" style="color: #64748b; text-decoration: none;">Disclaimer</a></p>
         </footer>
-      </div>
-      `;
+      </div>`;
 
-      const rootRegex = /<div id="root">([\s\S]*?)<\/div>\s*<script type="module"/i;
-      modifiedHtml = modifiedHtml.replace(rootRegex, `<div id="root">${customFallback}</div>\n    <script type="module"`);
+      const rootRegex = /<div id="root">([\s\S]*?)<\/div>\s*<\/body>/i;
+      modifiedHtml = modifiedHtml.replace(
+        rootRegex,
+        `<div id="root">${customFallback}\n    </div>\n  </body>`
+      );
 
       return modifiedHtml;
     }
 
-    // Cache the index.html file in memory on production start
+    // Cache index.html in memory on production start
     let cachedIndexHtml = "";
     try {
       cachedIndexHtml = fs.readFileSync(path.join(distPath, "index.html"), "utf-8");
@@ -446,29 +368,8 @@ Sitemap: https://puretool.online/sitemap.xml
       console.error("Failed to pre-cache index.html for SEO:", err);
     }
 
-    // Serve custom SEO pages for all valid path parameters
-    const pages = [
-      "/",
-      "/all-tools",
-      "/pdf-toolkit",
-      "/pdf-compressor",
-      "/image-compressor",
-      "/image-resizer",
-      "/jpg-to-png",
-      "/png-to-jpg",
-      "/pdf-to-word",
-      "/file-converter",
-      "/qr-generator",
-      "/ai-text-tools",
-      "/seo-optimizer",
-      "/about",
-      "/contact",
-      "/privacy",
-      "/terms",
-      "/disclaimer"
-    ];
-
-    pages.forEach((pagePath) => {
+    // Serve SSR SEO pages for all known routes
+    ALL_PAGE_IDS.map(pageIdToPath).forEach((pagePath) => {
       app.get(pagePath, (req, res) => {
         if (cachedIndexHtml) {
           const optimizedHtml = getHtmlWithSEO(cachedIndexHtml, pagePath);
@@ -479,20 +380,28 @@ Sitemap: https://puretool.online/sitemap.xml
       });
     });
 
-    // Serve other asset files statically
+    // Serve static assets
     app.use(express.static(distPath));
 
-    // Dynamic catch-all router fallback
+    // Catch-all handler: return real HTTP 404 for unknown routes to prevent soft 404s
     app.get("*", (req, res) => {
       if (req.path.includes(".")) {
         return res.status(404).end();
       }
-      if (cachedIndexHtml) {
-        const optimizedHtml = getHtmlWithSEO(cachedIndexHtml, req.path);
-        res.setHeader("Content-Type", "text/html");
-        return res.send(optimizedHtml);
+      if (isKnownPath(req.path)) {
+        if (cachedIndexHtml) {
+          const optimizedHtml = getHtmlWithSEO(cachedIndexHtml, req.path);
+          res.setHeader("Content-Type", "text/html");
+          return res.send(optimizedHtml);
+        }
+        return res.sendFile(path.join(distPath, "index.html"));
       }
-      res.sendFile(path.join(distPath, "index.html"));
+      if (cachedIndexHtml) {
+        const notFoundHtml = getHtmlWithSEO(cachedIndexHtml, req.path, true);
+        res.status(404).setHeader("Content-Type", "text/html");
+        return res.send(notFoundHtml);
+      }
+      res.status(404).send("Page Not Found");
     });
   }
 

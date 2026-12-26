@@ -23,34 +23,8 @@ import Privacy from "./components/Privacy";
 import Terms from "./components/Terms";
 import Disclaimer from "./components/Disclaimer";
 import SEOOptimizer from "./components/SEOOptimizer";
-
-const pathToPageId = (path: string): PageId => {
-  const clean = path.replace(/\/$/, "").toLowerCase();
-  if (clean === "" || clean === "/") return "home";
-  if (clean === "/all-tools") return "all-tools";
-  if (clean === "/pdf-toolkit") return "pdf-toolkit";
-  if (clean === "/image-compressor") return "image-compressor";
-  if (clean === "/image-resizer") return "image-resizer";
-  if (clean === "/jpg-to-png") return "jpg-to-png";
-  if (clean === "/png-to-jpg") return "png-to-jpg";
-  if (clean === "/pdf-to-word") return "pdf-to-word";
-  if (clean === "/pdf-compressor") return "pdf-compressor";
-  if (clean === "/file-converter") return "file-converter";
-  if (clean === "/qr-generator") return "qr-generator";
-  if (clean === "/ai-text-tools") return "ai-text-tools";
-  if (clean === "/seo-optimizer") return "seo-optimizer";
-  if (clean === "/about") return "about";
-  if (clean === "/contact") return "contact";
-  if (clean === "/privacy") return "privacy";
-  if (clean === "/terms") return "terms";
-  if (clean === "/disclaimer") return "disclaimer";
-  return "home";
-};
-
-const pageIdToPath = (pageId: PageId): string => {
-  if (pageId === "home") return "/";
-  return `/${pageId}`;
-};
+import ToolSEOContent from "./components/ToolSEOContent";
+import { pageIdToPath, pathToPageId } from "./data/seoData";
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageId>(() => {
@@ -174,7 +148,9 @@ export default function App() {
 
       {/* 3. Main processing layout block */}
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <ToolSEOContent pageId={currentPage} placement="header" />
         {renderActivePage()}
+        <ToolSEOContent pageId={currentPage} placement="details" />
         <RelatedTools currentPageId={currentPage} onNavigate={handleNavigate} />
       </main>
 

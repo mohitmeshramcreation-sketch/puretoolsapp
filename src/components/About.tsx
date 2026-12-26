@@ -1,5 +1,5 @@
 import { PageId } from "../types";
-import { ShieldAlert, Fingerprint, Lock, Zap, Award } from "lucide-react";
+import { Fingerprint, Lock, Zap, Award } from "lucide-react";
 
 interface AboutProps {
   onNavigate: (pageId: PageId) => void;
@@ -10,75 +10,92 @@ export default function About({ onNavigate }: AboutProps) {
     <div id="about_us_page" className="max-w-4xl mx-auto py-12 px-4 space-y-12">
       <div className="text-center space-y-4">
         <h1 className="font-display text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          Our Privacy Philosophy
+          About PureTool
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-          PureTool was founded in 2026 to deliver lightning fast, beautifully minimalist, and privacy-focused document utilities that prioritize user security over metadata mining.
+          Built and maintained by PureTool, our platform provides free, registration-free browser utilities focused on speed, simplicity, and honest privacy practices.
         </p>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl p-8 relative overflow-hidden shadow-xs space-y-6">
+      <div className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-3xl p-8 relative overflow-hidden shadow-xs space-y-5">
         <div className="absolute top-0 right-0 h-40 w-40 bg-indigo-50/50 dark:bg-indigo-950/20 rounded-full blur-2xl -z-10" />
 
         <h2 className="font-display text-xl font-bold text-slate-800 dark:text-white">
-          The Problem with Traditional PDF & Image Sites
+          Why We Built Privacy-First Browser Tools
         </h2>
-        
-        <p className="text-xs text-slate-505 dark:text-slate-400 leading-bold">
-          Most simple online file editors mandate registration, enforce rate limiters, show invasive popups, or silently upload your confidential financial or personal folders onto secure cloud files systems where they are analyzed or indexed.
+
+        <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          Many online file converters require account sign-ups, enforce strict daily quotas, or upload sensitive personal and business documents to remote servers just to merge a PDF or resize a photo.
         </p>
 
-        <p className="text-xs text-slate-505 dark:text-slate-400 leading-bold">
-          We designed PureTool as a counter-weight: an elegant environment running local WebAssembly code loops, converting and resizing everything inside your machine sandboxes. It represents a simpler, faster, and 100% private future for internet workers.
+        <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+          PureTool keeps file processing directly inside your browser whenever possible. PDF merging, splitting, compression, PDF-to-Word text extraction (via PDF.js), image compression and resizing, format conversion, and static QR code generation all run locally in your tab with zero file uploads. Only the optional AI Writing Tools send submitted text prompts to our server-side Gemini API endpoint to generate responses.
         </p>
       </div>
 
       {/* Core values block */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
         {[
           {
-            title: "Encryption by Default",
-            desc: "For local PDF tools and image compression, files are read into local temporary array-buffers and destroyed upon browser closing.",
-            icon: Lock
+            title: "Local File Processing",
+            desc: "For PDF, image, converter, and QR tools, your files are read inside local browser memory and cleared when you close or reload the tab.",
+            icon: Lock,
           },
           {
-            title: "Zero Limiters",
-            desc: "We carry no hourly size constraints, premium tiers, or download queue delays. Process hundreds of JPEG folders safely.",
-            icon: Zap
+            title: "No Artificial Queues",
+            desc: "Process files without hitting login walls, download wait timers, or watermarks on your outputs.",
+            icon: Zap,
           },
           {
-            title: "No Signups",
-            desc: "Retrieve metrics and complete conversions with no emails, trackers, passwords, or persistent storage profiles.",
-            icon: Fingerprint
+            title: "No Account Required",
+            desc: "Open any utility directly and finish your task with no sign-up, password, or email verification.",
+            icon: Fingerprint,
           },
           {
-            title: "Ethical Monetization",
-            desc: "We preserve standard, quiet AdSense spaces that do not interrupt your actions. No popunders, popups, or forced ad clicks.",
-            icon: Award
-          }
+            title: "Clear, Honest Disclosures",
+            desc: "We clearly note where browser processing has limits—such as scanned PDFs or image-heavy PDF compression—and keep pages free via non-intrusive ads.",
+            icon: Award,
+          },
         ].map((val, idx) => {
           const IconComponent = val.icon;
           return (
-            <div key={idx} className="bg-slate-50 dark:bg-slate-950 border border-slate-205/10 dark:border-slate-850 p-6 rounded-2xl flex items-start gap-4">
+            <div
+              key={idx}
+              className="bg-slate-50 dark:bg-slate-950 border border-slate-200/50 dark:border-slate-800 p-6 rounded-2xl flex items-start gap-4"
+            >
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white dark:bg-slate-900 text-indigo-500 shadow-3xs shrink-0">
                 <IconComponent className="h-4.5 w-4.5" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white">{val.title}</h4>
-                <p className="text-3xs text-slate-500 dark:text-slate-400 leading-normal">{val.desc}</p>
+                <h3 className="text-xs font-bold text-slate-900 dark:text-white">{val.title}</h3>
+                <p className="text-3xs text-slate-500 dark:text-slate-400 leading-relaxed">{val.desc}</p>
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="text-center pt-8">
-        <button
-          onClick={() => onNavigate("all-tools")}
+      <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
+        <a
+          href="/all-tools"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate("all-tools");
+          }}
           className="px-6 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition cursor-pointer"
         >
           Explore All Tools
-        </button>
+        </a>
+        <a
+          href="/contact"
+          onClick={(e) => {
+            e.preventDefault();
+            onNavigate("contact");
+          }}
+          className="px-6 py-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-300 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl transition cursor-pointer"
+        >
+          Contact PureTool Team
+        </a>
       </div>
     </div>
   );

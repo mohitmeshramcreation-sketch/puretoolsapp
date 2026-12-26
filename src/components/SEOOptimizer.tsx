@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { Download, Copy, CheckCircle2, Globe, Search, FileText, Settings, Code, AlertTriangle, ExternalLink, Sparkles, Check, ArrowRight } from "lucide-react";
+import { Download, Copy, CheckCircle2, Globe, FileText, Settings, Code, AlertTriangle, ExternalLink, Sparkles, Check, ArrowRight } from "lucide-react";
+import { ALL_PAGE_IDS, LAST_UPDATED, SITE_URL, buildCanonicalUrl } from "../data/seoData";
 
 export default function SEOOptimizer() {
   const [verificationCode, setVerificationCode] = useState("");
@@ -42,75 +43,21 @@ export default function SEOOptimizer() {
     setTimeout(() => setCopiedText(null), 2000);
   };
 
-  // Generate dynamic sitemap URL list mapping current hostname or default puretool.online
-  const hostname = window.location.origin || "https://puretool.online";
+  // Generate canonical sitemap URL list synced with server.ts and public/sitemap.xml
+  const hostname = window.location.origin || SITE_URL;
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${hostname}/</loc>
-    <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>${hostname}/all-tools</loc>
-    <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>${hostname}/pdf-toolkit</loc>
-    <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>${hostname}/image-compressor</loc>
-    <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>${hostname}/file-converter</loc>
-    <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>${hostname}/qr-generator</loc>
-    <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>${hostname}/ai-text-tools</loc>
-    <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>${hostname}/about</loc>
-    <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>${hostname}/contact</loc>
-    <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>${hostname}/privacy</loc>
-    <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.3</priority>
-  </url>
+${ALL_PAGE_IDS.map(
+  (pageId) => `  <url>
+    <loc>${buildCanonicalUrl(pageId)}</loc>
+    <lastmod>${LAST_UPDATED}</lastmod>
+  </url>`
+).join("\n")}
 </urlset>`;
 
   const robotsTxt = `User-agent: *
 Allow: /
-Sitemap: ${hostname}/sitemap.xml
+Sitemap: ${SITE_URL}/sitemap.xml
 `;
 
   const downloadFile = (content: string, filename: string, contentType: string) => {
@@ -352,7 +299,7 @@ Sitemap: ${hostname}/sitemap.xml
                     How to Claim the Top Google Search Spot
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 leading-normal">
-                    Follow this roadmap sequentially to trigger rapid indexing in Google in under 48 hours.
+                    Follow this roadmap sequentially to help Google discover, crawl, and index every page cleanly.
                   </p>
                 </div>
 

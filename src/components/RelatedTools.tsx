@@ -72,7 +72,7 @@ export default function RelatedTools({ currentPageId, onNavigate }: RelatedTools
     "qr-generator": {
       id: "qr-generator",
       name: "QR Code Generator",
-      description: "Instantly create fully customized QR code vectors offline for URLs and phone calls.",
+      description: "Instantly create customized static PNG QR codes offline for URLs, WiFi, email, and phone calls.",
       icon: QrCode
     },
     "ai-text-tools": {

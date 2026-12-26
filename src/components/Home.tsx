@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { PageId, ToolItem } from "../types";
-import { Search, Sparkles, Layers, Minimize, FileCode, QrCode, ClipboardList, ShieldCheck, Heart, User, CheckCircle2, ChevronDown, Activity, Star } from "lucide-react";
+import { PAGE_SEO, pageIdToPath } from "../data/seoData";
+import { Search, Sparkles, Layers, Minimize, FileCode, QrCode, ClipboardList, ShieldCheck, User, ChevronDown, Activity, Star } from "lucide-react";
 
 interface HomeProps {
   onNavigate: (pageId: PageId) => void;
@@ -85,28 +86,14 @@ export default function Home({ onNavigate }: HomeProps) {
     }
   ];
 
-  /* User-friendly online utilities: FAQ list containing critical search keywords */
-  const faqs = [
-    {
-      question: "Are these free online tools completely safe from external data leaks?",
-      answer: "Absolutely. PureTool is a premium offline-first online tools website. All file optimization, layout conversions, and PNG/JPG compressions run within the visual boundaries of your browser memory. We have zero database channels tracking or capturing your standard files. Only the Gemini companion utilizes secure APIs to verify outputs instantly."
-    },
-    {
-      question: "How can I compress image without losing quality using your tool?",
-      answer: "Our built-in image compressor online features advanced client algorithms that analyze JPEG/PNG color spectrums. This allows the tool to compress PNG and JPG assets down to small proportions while retaining sharp pixel definitions and vivid quality ratios."
-    },
-    {
-      question: "Is this the best free web tools suite for compiling and merging PDF documents?",
-      answer: "Yes, our dedicated free PDF tools online provide robust merge PDF online, split PDF online, and file conversion structures completely free of charge. Your workspace files compile at lightning-fast rates entirely on-screen without requiring download registration codes."
-    },
-    {
-      question: "What capabilities do the free AI writing tools offer?",
-      answer: "Our smart AI content assistant provides five intuitive copywriting utility nodes: a highly precise AI text summarizer for long reports, a strict AI grammar checker for proofing clean sentences, an engaging rewrite block with target tone selectors, and visual brainstorming sections."
-    },
-    {
-      question: "Does the universal file converter preserve format layouts?",
-      answer: "Yes. When you convert PDF files or transform images using our image converter online, our systems preserve visual dimensions and scaling models so you get flawless outputs every time on any platform."
-    }
+  const faqs = PAGE_SEO.home.faqs || [];
+
+  const dedicatedToolLinks: { id: PageId; label: string }[] = [
+    { id: "pdf-compressor", label: "PDF Compressor" },
+    { id: "pdf-to-word", label: "PDF to Word" },
+    { id: "image-resizer", label: "Image Resizer" },
+    { id: "jpg-to-png", label: "JPG to PNG" },
+    { id: "png-to-jpg", label: "PNG to JPG" },
   ];
 
   const filteredTools = tools.filter((t) =>
@@ -192,42 +179,31 @@ export default function Home({ onNavigate }: HomeProps) {
               Select any essential tool to complete your daily routine instantly.
             </p>
           </div>
-          <button
-            onClick={() => onNavigate("all-tools")}
+          <a
+            href="/all-tools"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate("all-tools");
+            }}
             className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 cursor-pointer self-start"
           >
-            Show All Tools <span className="text-indigo-550">→</span>
-          </button>
+            Show All Tools <span className="text-indigo-500">→</span>
+          </a>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredTools.map((tool) => {
             const IconComponent = getIconComponent(tool.icon);
             return (
-              <div
+              <a
                 key={tool.id}
-                onClick={() => onNavigate(tool.id)}
+                href={pageIdToPath(tool.id)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(tool.id);
+                }}
                 className="group relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 hover:border-indigo-100 dark:hover:border-indigo-950 p-6 rounded-2xl shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
               >
-                {/* Visual section comments for crawler indices: */}
-                {tool.id === "pdf-toolkit" && (
-                  <>
-                    {/* Online PDF tools section */}
-                    {/* PDF merge split and compress PDF online utilities */}
-                  </>
-                )}
-                {tool.id === "image-compressor" && (
-                  <>
-                    {/* Free image compression tools */}
-                    {/* High ratios JPG compressor and PNG compressor online */}
-                  </>
-                )}
-                {tool.id === "ai-text-tools" && (
-                  <>
-                    {/* AI productivity tools */}
-                    {/* Google Gemini powered AI text summarizer and AI grammar checker */}
-                  </>
-                )}
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50/80 dark:bg-indigo-950/40 text-indigo-500 group-hover:scale-110 transition duration-300">
@@ -252,10 +228,10 @@ export default function Home({ onNavigate }: HomeProps) {
                 </div>
 
                 <div className="mt-6 flex items-center gap-1 text-3xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 opacity-60 group-hover:opacity-100 transition">
-                  Compile instantly
+                  Open tool
                   <span className="group-hover:translate-x-1.5 transition duration-300">→</span>
                 </div>
-              </div>
+              </a>
             );
           })}
 
@@ -264,12 +240,29 @@ export default function Home({ onNavigate }: HomeProps) {
               <p className="text-sm font-bold text-slate-500">No matching tools found for "{searchQuery}"</p>
               <button
                 onClick={() => setSearchQuery("")}
-                className="mt-3 text-xs font-semibold text-indigo-500 hover:underline"
+                className="mt-3 text-xs font-semibold text-indigo-500 hover:underline cursor-pointer"
               >
                 Clear query and try again
               </button>
             </div>
           )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-2 text-xs">
+          <span className="font-semibold text-slate-400">Direct tools:</span>
+          {dedicatedToolLinks.map((item) => (
+            <a
+              key={item.id}
+              href={pageIdToPath(item.id)}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate(item.id);
+              }}
+              className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+            >
+              {item.label}
+            </a>
+          ))}
         </div>
       </section>
 
@@ -300,7 +293,7 @@ export default function Home({ onNavigate }: HomeProps) {
                   <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white mb-2">
                     {b.title}
                   </h3>
-                  <p className="text-xs text-slate-505 dark:text-slate-400 leading-relaxed">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                     {b.description}
                   </p>
                 </div>
@@ -316,7 +309,7 @@ export default function Home({ onNavigate }: HomeProps) {
           <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
             Easy 3-Step Operations
           </h2>
-          <p className="text-xs text-slate-550 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             How we process large file volumes in milliseconds.
           </p>
         </div>
@@ -335,7 +328,7 @@ export default function Home({ onNavigate }: HomeProps) {
               key={st.step}
               className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800/80 p-6 rounded-2xl text-center space-y-3 relative shadow-3xs hover:scale-101 transition duration-200"
             >
-              <div className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-indigo-550 text-white font-mono text-sm font-extrabold shadow-sm bg-gradient-to-tr from-indigo-500 to-indigo-650">
+              <div className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-white font-mono text-sm font-extrabold shadow-sm bg-gradient-to-tr from-indigo-500 to-indigo-700">
                 {st.step}
               </div>
               <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">

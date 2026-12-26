@@ -213,7 +213,7 @@ export default function AITextTools() {
                 <FileText className="h-10 w-10 text-slate-300 dark:text-slate-700 mb-2 stroke-[1.2]" />
                 <h4 className="text-xs font-bold text-slate-500 dark:text-slate-400">Your results appear here</h4>
                 <p className="text-3xs text-slate-400 mt-1 max-w-[240px]">
-                  Write or paste text on the left, select a generator, and click click.
+                  Write or paste text on the left, select a generator, and click Unlock AI Magic.
                 </p>
               </div>
             )}

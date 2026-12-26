@@ -126,13 +126,17 @@ export default function Header({ currentPageId, onNavigate, darkMode, onToggleDa
             {darkMode ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
           </button>
 
-          <button
-            onClick={() => handleNavItemClick("all-tools")}
+          <a
+            href="/all-tools"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavItemClick("all-tools");
+            }}
             className="flex items-center gap-1 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600 rounded-xl transition cursor-pointer"
           >
             Launch Tools Free
             <Sparkles className="h-3.5 w-3.5" />
-          </button>
+          </a>
         </div>
 
         {/* Mobile menu and core indicators block */}
@@ -161,15 +165,19 @@ export default function Header({ currentPageId, onNavigate, darkMode, onToggleDa
               Popular Utilities
             </span>
             {toolsSubitems.map((sub) => (
-              <button
+              <a
                 key={sub.id}
-                onClick={() => handleNavItemClick(sub.id as PageId)}
-                className={`w-full text-left px-3 py-2.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-850/60 transition ${
+                href={pageIdToPath(sub.id)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavItemClick(sub.id as PageId);
+                }}
+                className={`block w-full text-left px-3 py-2.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition ${
                   currentPageId === sub.id && "bg-indigo-50/50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-bold"
                 }`}
               >
                 {sub.label}
-              </button>
+              </a>
             ))}
           </div>
 
@@ -180,24 +188,32 @@ export default function Header({ currentPageId, onNavigate, darkMode, onToggleDa
               Corporate Info
             </span>
             {navigationItems.map((item) => (
-              <button
+              <a
                 key={item.id}
-                onClick={() => handleNavItemClick(item.id as PageId)}
-                className={`w-full text-left px-3 py-2.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-850/60 transition ${
+                href={pageIdToPath(item.id)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavItemClick(item.id as PageId);
+                }}
+                className={`block w-full text-left px-3 py-2.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition ${
                   currentPageId === item.id && "bg-indigo-50/50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400"
                 }`}
               >
                 {item.label}
-              </button>
+              </a>
             ))}
           </div>
 
-          <button
-            onClick={() => handleNavItemClick("all-tools")}
+          <a
+            href="/all-tools"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavItemClick("all-tools");
+            }}
             className="w-full py-3 bg-indigo-600 text-white font-bold rounded-xl text-xs text-center block"
           >
             Get Started Free
-          </button>
+          </a>
         </div>
       )}
     </header>

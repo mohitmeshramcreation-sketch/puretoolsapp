@@ -405,7 +405,7 @@ export default function QRGenerator() {
             ) : (
               <>
                 <Copy className="h-4 w-4" />
-                Copy Vector QR
+                Copy PNG
               </>
             )}
           </button>
